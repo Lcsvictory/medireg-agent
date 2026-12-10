@@ -1,0 +1,10 @@
+.env
+.streamlit/secrets.toml
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# 원본 PDF는 용량이 커서 올리지 않는다 (manifest.json은 출처 기록용으로 포함)
+data/raw/*.pdf
+# 대화 기록 DB (개인 대화가 들어 있으므로 올리지 않는다)
+data/app.db
