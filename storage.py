@@ -68,7 +68,11 @@ def get_engine():
     url = config.DATABASE_URL or f"sqlite:///{config.BASE_DIR / 'data' / 'app.db'}"
     if url.startswith("postgresql://"):
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
-    engine = create_engine(url, pool_pre_ping=True)  # 끊긴 연결은 다시 맺는다 (원격 DB 대비)
+    connect_args = {}
+    if url.startswith("postgresql"):
+        # Supabase 연결 풀러(PgBouncer)는 prepared statement를 지원하지 않는 모드가 있어 끈다
+        connect_args["prepare_threshold"] = None
+    engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)  # 끊긴 연결은 다시 맺는다
     if engine.dialect.name == "sqlite":
         from sqlalchemy import event
 
@@ -76,6 +80,12 @@ def get_engine():
         def _fk_on(conn, _):
             conn.execute("PRAGMA foreign_keys = ON")
     metadata.create_all(engine)  # 표가 없으면 만든다
+    if engine.dialect.name == "postgresql":
+        # Supabase는 public 스키마 표를 데이터 API로 공개한다. RLS를 켜고 정책을 두지 않으면
+        # API(anon·authenticated)로는 아무것도 못 읽고, 표 소유자인 이 앱의 접속만 허용된다.
+        with engine.begin() as conn:
+            for table in metadata.sorted_tables:
+                conn.exec_driver_sql(f'ALTER TABLE "{table.name}" ENABLE ROW LEVEL SECURITY')
     return engine
 
 

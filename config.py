@@ -40,8 +40,8 @@ EMBEDDING_MODEL = _get_secret("EMBEDDING_MODEL", "models/gemini-embedding-001")
 GEMINI_API_KEY = _get_secret("GEMINI_API_KEY")
 OPENAI_API_KEY = _get_secret("OPENAI_API_KEY")
 DATA_GO_KR_SERVICE_KEY = _get_secret("DATA_GO_KR_SERVICE_KEY")  # 공공데이터포털 서비스키 (Decoding 키)
-# 대화 기록 DB. 비우면 로컬 SQLite(data/app.db). 배포판은 미니PC PostgreSQL:
-# postgresql://사용자:비밀번호@호스트:포트/DB이름?sslmode=require
+# 대화 기록 DB. 비우면 로컬 SQLite(data/app.db). 배포판은 Supabase PostgreSQL (Session pooler 주소):
+# postgresql://postgres.<프로젝트ID>:<DB비밀번호>@aws-0-<리전>.pooler.supabase.com:5432/postgres
 DATABASE_URL = _get_secret("DATABASE_URL")
 
 # ── 외부 서비스 주소 ─────────────────────────────────────────────────
